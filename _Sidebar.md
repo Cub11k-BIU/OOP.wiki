@@ -1,11 +1,11 @@
-## Project Documentation
+# Project Documentation
 
 * **[[Home]]**
 * **[[Getting Started]]**
 * **[[Installation Guide]]**
 * **[[Troubleshooting]]**
 
-## Assignments & Submission
+# Assignments & Submission
 
 * **Assignments**
     * **[[Assignment 1]]**
@@ -20,7 +20,7 @@
     * **[[Testing on BIU servers|Testing]]**
     * **[[Submissions system|Submit]]**
 
-## Resources
+# Resources
 
 * **[[Glossary of Terms]]**
 * **[[FAQ]]**
