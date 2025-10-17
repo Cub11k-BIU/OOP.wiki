@@ -5,16 +5,20 @@
 * [[Installation Guide]]
 * [[Troubleshooting]]
 
-## Development & Architecture
+## Assignments & Submission
 
-* **Architecture Overview**
+* **Assignments**
     * [[Assignment 1]]
-    * [[Database Schema]]
-    * [[API Endpoints]]
-* **Contribution Guide**
-    * [[Setting up the Local Environment|Local Setup]]
-    * [[Installations]]
-    * [[Submitting Pull Requests|PR Process]]
+    * [[Assignment 2]]
+    * [[Assignment 3]]
+    * [[Assignment 4]]
+    * [[Assignment 5]]
+    * [[Assignment 6]]
+    * [[Assignment 7]]
+* **Submission**
+    * [[Setting up SSH access to BIU servers|Mobax]]
+    * [[Testing on BIU servers|Testing]]
+    * [[Submissions system|Submit]]
 
 ## Resources
 
