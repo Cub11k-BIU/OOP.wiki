@@ -1,3 +1,6 @@
+# Points and Segments
+In this assignment you will implement Point and LineSegment classes, as well as interaction between them.
+
 ## Part 1: Comparing `double`
 We know from the `Intro to Computers`course, that floating point numbers have a certain precision limit when stored in the computer memory.
 For that reason we should be careful when comparing two `double` values, and should probably employ some simple comparison algorithm.
