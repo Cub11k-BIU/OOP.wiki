@@ -185,4 +185,5 @@ Add the following methods to classes `Point` and `LineSegment`:
 - Create and test all line segment methods
 - Create and test point-on-segment method(s)
 
-### Note that classes `Point` and `LineSegment` will be used in other assignments!
+> [!IMPORTANT]
+> Note that classes `Point` and `LineSegment` will be used in other assignments!
