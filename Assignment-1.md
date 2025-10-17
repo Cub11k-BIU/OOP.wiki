@@ -13,6 +13,8 @@ boolean isEqual(double x, double y) {
 	return Math.abs(x - y) < EPSILON;
 }
 ```
+This code can be incorporated into your project in many ways, choose wisely!
+
 ## Part 2: `Point`
 First class that we're going to implement is `Point`. This class will represent a simple point on a 2D plane.
 Each point should have the following properties(fields):
@@ -186,7 +188,7 @@ Add the following methods to classes `Point` and `LineSegment`:
 ## Part 5: Combining everything
 - Create and test all point methods
 - Create and test all line segment methods
-- Create and test point-on-segment method(s)
+- Create and test point-segment intersection method(s)
 
 > [!IMPORTANT]
 > Note that classes `Point` and `LineSegment` will be used in other assignments!
