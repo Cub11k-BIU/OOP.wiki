@@ -76,5 +76,97 @@ After you've updated the environment variables, re-login (not necessary on Windo
 > And always feel free to reach out to the course staff, they will help!
 
 # Installing Ant
+## Motivation
+Ant is a tool we will use for building our projects. What does building mean? In the most simple case, a project is one file with code, e.g. `main.c` and to build it would mean to compile it using `gcc`.
+
+As we will see in this course, projects rarely contain just one file, and sometimes these files are also separated into different directories (folders), later called packages. With lots of different files and packages, the compilation string might become too large and complicated.
+
+For example, imagine a project like this one:
+```
+project_root/
+├── src/
+│   ├── core/
+│   │   ├── main.c
+│   │   ├── engine.c
+│   │   └── data_structures.h
+│   ├── graphics/
+│   │   ├── renderer.c
+│   │   └── shader_program.h
+│   ├── network/
+│   │   ├── connection.c
+│   │   └── protocol.h
+│   └── utils/
+│       ├── logger.c
+│       └── timer.h
+├── lib/
+│   ├── third_party_a/
+│   │   ├── include/
+│   │   └── lib/
+│   └── third_party_b/
+│       ├── include/
+│       └── lib/
+├── include/
+│   └── project_config.h
+└── build/
+    └── ... (output files)
+```
+Compilation string for a project like this one would be similar to:
+```bash
+gcc \
+    -std=c11 \
+    -O3 \
+    -Wall \
+    -Wextra \
+    -Wpedantic \
+    -Werror \
+    -march=native \
+    -D_FORTIFY_SOURCE=2 \
+    -DNDEBUG \
+    -DPROFILING_ENABLED \
+    -DMAX_CONNECTIONS=1024 \
+    -pthread \
+    -Isrc/core \
+    -Isrc/graphics \
+    -Isrc/network \
+    -Iinclude \
+    -Ilib/third_party_a/include \
+    -I/usr/local/include/SDL2 \
+    src/core/*.c \
+    src/graphics/*.c \
+    src/network/*.c \
+    src/utils/*.c \
+    -o build/my_complex_app \
+    -Llib/third_party_a/lib \
+    -L/usr/lib/x86_64-linux-gnu \
+    -lTP_A \
+    -lSDL2 \
+    -lGL \
+    -lm \
+    -lrt \
+    -ldl \
+    -Wl,--gc-sections \
+    -Wl,-rpath,/usr/local/lib
+```
+Looks complicated and very unpleasant to write every time we want to recompile our project, right?
+
+For C, there is a tool that aims to solve this problem - [GNU make](https://man7.org/linux/man-pages/man1/make.1.html), and it's not the only one!
+
+For Java, there are also such tools, we will focus on one of them - [Apache Ant](https://ant.apache.org).
+
+This tool uses an XML-based build file to define the list of user-defined commands (targets).
+> [!NOTE]
+> XML is a markup language that aims to be both human- amd machine-readable, people sometimes find it similar to HTML
+
+For example, one could define target `ant compile` that would gather all source code from directory `src/` and compile it, sending output to directory `build/`. And target `ant run` that would run that compiled code.
+## Installation
+As mentioned earlier, we will install Ant manually, the same way we did with JDK 25.
+
+First, download the archive from the [Download page](https://ant.apache.org/bindownload.cgi). It is best to download the latest release, at the moment of writing this tutorial the latest version is `Apache Ant 1.10.15`
+
+Second, repeat the steps from [JDK manual installation](#manual-installation) with rather small changes:
+- Instead of `JAVA_HOME`, we will set the environment variable `ANT_HOME`
+- The path to unpack the archive can be different from JDK
+- Command to test the installation after finishing is `ant -version`
+
 # Installing Gradle?
 # Installing Maven?
