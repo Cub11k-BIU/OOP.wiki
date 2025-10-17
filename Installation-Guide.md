@@ -1,5 +1,14 @@
 # Installing Java
 In this course we will be using Java SE Development Kit 25 (JDK 25) distributed under the [Oracle No-Fee Terms and Conditions](https://www.java.com/freeuselicense) license.
+
+For each OS there are two ways to install JDK:
+1. Installer, i.e. one click install
+	- rpm/deb package for Linux
+	- dmg installer for macOS
+	- exe/msi installer for Windows
+2. Manual installation
+	- An archive containing portable installation files
+
 In order to download it, proceed to [Downloads page](https://www.oracle.com/il-en/java/technologies/downloads/#java25) and choose the version that is suitable for you:
 - Windows (x64 only)
 - macOS
@@ -13,13 +22,6 @@ In order to download it, proceed to [Downloads page](https://www.oracle.com/il-e
 >
 > x64 and ARM are two main processor (CPU) architectures. x64 was and is a widely used extension of the Intel x86, while ARM is an architecture by Arm Holdings suited for light and portable battery-powered devices such as mobile, laptops, etc. If you're using a MacBook with an M-series processor, you definitely need an ARM-based JDK download.
 
-For each OS there are two ways to install JDK:
-1. Installer, i.e. one click install
-	- rpm/deb package for Linux
-	- dmg installer for macOS
-	- exe/msi installer for Windows
-2. Manual installation
-	- An archive containing portable installation files
 ## Manual installation
 If you are okay with doing a manual installation instead of using an installer, or simply want to have a challenge, this section is for you!
 
@@ -63,11 +65,11 @@ export PATH="$PATH:/usr/local/jdk-25/bin"
 ```
 
 ### Finishing the installation and testing
-After you've updated the environment variables, re-login (not necessary on Windows) and open a new terminal window to test your installation
+After you've updated the environment variables, re-login (this can be skipped for Windows) and open a new terminal window to test your installation
 - Windows
-- Search -> "cmd" -> `java --version` should print the version you installed (Java 25)
+    - Search -> "cmd" -> `java --version` should print the version you installed (Java 25)
 - macOS and Linux
-- Open terminal -> `java --version` should print the version you installed (Java 25)
+    - Open terminal -> `java --version` should print the version you installed (Java 25)
 > [!TIP]
 > Troubleshooting
 > 
@@ -167,6 +169,12 @@ Second, repeat the steps from [JDK manual installation](#manual-installation) wi
 - Instead of `JAVA_HOME`, we will set the environment variable `ANT_HOME`
 - The path to unpack the archive can be different from JDK
 - Command to test the installation after finishing is `ant -version`
+> [!TIP]
+> Troubleshooting
+> 
+> If something isn't working properly, carefully check every step for small mistakes like typos or a terminal window that was open before installation.
+> 
+> And always feel free to reach out to the course staff, they will help!
 
 # Installing Gradle?
 # Installing Maven?
