@@ -175,6 +175,3 @@ Second, repeat the steps from [JDK manual installation](#manual-installation) wi
 > If something isn't working properly, carefully check every step for small mistakes like typos or a terminal window that was open before installation.
 > 
 > And always feel free to reach out to the course staff, they will help!
-
-# Installing Gradle?
-# Installing Maven?
