@@ -1,4 +1,4 @@
-# Project Documentation
+# BIU OOP Wiki
 
 * **[[Home]]**
 * **[[Getting Started]]**
