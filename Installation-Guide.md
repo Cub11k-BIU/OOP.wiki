@@ -163,7 +163,7 @@ For example, one could define target `ant compile` that would gather all source 
 ## Installation
 As mentioned earlier, we will install Ant manually, the same way we did with JDK 25.
 
-First, download the archive (`zip` is fine, choose other if you know why) from the [Download page](https://ant.apache.org/bindownload.cgi). It is best to download the latest release, at the moment of writing this tutorial the latest version is `Apache Ant 1.10.15`
+First, download the archive (`zip` is fine, choose other if you know why) from the [Downloads page](https://ant.apache.org/bindownload.cgi). It is best to download the latest release, at the moment of writing this tutorial the latest version is `Apache Ant 1.10.15`
 
 Second, repeat the steps from [JDK manual installation](#manual-installation) with rather small changes:
 - Instead of `JAVA_HOME`, we will set the environment variable `ANT_HOME`
