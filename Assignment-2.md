@@ -301,7 +301,7 @@ $$
 }
 $$
 
-<img width="539" height="520" alt="collinear" src="https://github.com/user-attachments/assets/d8d27de6-e99b-442d-9588-bbfaecbad68a" /> <img width="492" height="520" alt="parallel" src="https://github.com/user-attachments/assets/06c22890-1bab-4a8c-b0ae-063ff38d729a" />
+<img width="431" height="416" alt="collinear" src="https://github.com/user-attachments/assets/d8d27de6-e99b-442d-9588-bbfaecbad68a" /> <img width="394" height="416" alt="parallel" src="https://github.com/user-attachments/assets/06c22890-1bab-4a8c-b0ae-063ff38d729a" />
 
 $$
 \displaylines{
