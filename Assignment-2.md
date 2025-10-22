@@ -4,7 +4,8 @@ In this assignment you will implement DirectedLineSegment and Vector classes and
 ## Part 0: `DirectedLineSegment`
 In this part, we will implement class `DirectedLineSegment`. This class will represent a **directed** line segment on a 2D plane, starting at one point and ending at another. This class is fairly similar to the previous `LineSegment` so it should use it!
 - Think about why not extend `LineSegment`? Can we incorporate it in some other way to not duplicate the code?
-  Each directed line segment should have the following properties(fields):
+
+Each directed line segment should have the following properties(fields):
 - Point `start`
 - Point `end`
 
@@ -113,7 +114,7 @@ And the following methods:
 - `double getLength()` - return the length of this vector
 - `double getDirection()` - return the direction of this vector represented as a signed angle in radians(not degrees) between this vector and positive axis X. Note that the absolute value of this angle will never exceed the value of $\pi$.
 
-[[images/unit-circle.png|Unit circle]]
+<img width="640" height="601" alt="unit-circle" src="https://github.com/user-attachments/assets/a23fc909-cc3c-4510-ba38-d0d041cb4e82" />
 
 - `void setX(double x)` - assign the `x` coordinate of this vector
 - `void setY(double y)` - assign the `y` coordinate of this vector
@@ -266,7 +267,7 @@ q_{2} = q + s \\
 }
 $$
 
-[[images/generic-intersection.png]]
+<img width="422" height="374" alt="generic-intersection" src="https://github.com/user-attachments/assets/1015d7d6-8c12-4e05-af1b-29b035a828a7" />
 
 $$
 \displaylines{
@@ -300,8 +301,7 @@ $$
 }
 $$
 
-| [[images/collinear.png]] | [[images/parallel.png]] |
-|--------------------------|-------------------------|
+<img width="539" height="520" alt="collinear" src="https://github.com/user-attachments/assets/d8d27de6-e99b-442d-9588-bbfaecbad68a" /> <img width="492" height="520" alt="parallel" src="https://github.com/user-attachments/assets/06c22890-1bab-4a8c-b0ae-063ff38d729a" />
 
 $$
 \displaylines{
@@ -314,7 +314,7 @@ D(p_{1}) = 0 \\
 D(p_{2}) = 1 \\
 D(q_{1}) = \text{???} \\
 D(q_{2}) = \text{???} \\
-\text{Let us rewrite all points as a vector starting from $p$: } \left\{\begin{array}{}
+\text{Let us rewrite all points as a vector starting from $p$: } \left\\{\begin{array}{}
 p_{1} = & p - p \\
 p_{2} = & p + r - p \\
 q_{1} = & q - p \\
@@ -347,7 +347,7 @@ $$
 t_{\text{start}} = \max(D(p_{1}), D(q_{1})) \\
 t_{\text{end}} = \min(D(p_{2}), D(q_{2})) \\
 \text{If } t_{\text{start}} > t_{\text{end}} \text{ then there is no intersection} \\
-\text{Otherwise} \left\{\begin{array}{}
+\text{Otherwise } \left\\{\begin{array}{}
 \text{start} = & p + t_{\text{start}}r \\
 \text{end} = & p + t_{\text{end}}r \\
 \end{array}\right.
