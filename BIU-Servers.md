@@ -14,7 +14,7 @@ SSH (Secure Shell) is a network protocol for connecting to remote devices secure
 For our needs, using a plain terminal with raw SSH is rather complicated, so we will make this task easier by using MobaXterm - an application that aims to be a universal tool for connecting to Linux devices from Windows.
 
 > [!NOTE]
-> Unfortunately, MobaXterm is Windows-only, so for Linux and macOS users there is an alternative - [WindTerm](https://github.com/kingToolbox/WindTerm), or just raw ssh.
+> Unfortunately, MobaXterm is Windows-only, so for Linux and macOS users there are alternatives with certain drawbacks, or just raw ssh.
 
 ### Windows - MobaXterm
 There are [official instructions in Hebrew](https://support.esc.biu.ac.il/357/), while this section will provide a short summary in English.
@@ -25,36 +25,20 @@ There are [official instructions in Hebrew](https://support.esc.biu.ac.il/357/),
 4. You are done, you can now login to Planet, copy your files there (you can use drag & drop) and run your code to test if it works on BIU servers
 
 ### Linux and macOS - raw SSH
-This method is recommended for people who are at least familiar with SSH, as it is much more complicated than WindTerm when uploading or downloading files to and from BIU servers.
+This method is recommended for people who are at least familiar with SSH, as it is much more complicated than MobaXterm when uploading or downloading files to and from BIU servers.
 There are [official instructions in Hebrew](https://support.esc.biu.ac.il/649/), while this section will provide a short summary in English.
 
 1. Login command: `ssh -J username@vpn.esc.biu.ac.il:2222 username@planet.cs.biu.ac.il`
 2. Upload file: `scp -o ProxyJump=username@vpn.esc.biu.ac.il:2222 username@planet.cs.biu.ac.il:remotefilename localfilename`
 
-### Linux and macOS - WindTerm
+### Linux and macOS - Alternatives
 
-> [!IMPORTANT]
-> At the time of writing of this tutorial, WindTerm is in active development stage, which means there might be bugs, performance issues and other problems.
-
-While WindTerm is not identical to MobaXterm, it can still help ease the usage of BIU servers. Please note that this section will not go into details about how to download and install WindTerm, but rather describe how to create an SSH session with approximately the same configuration as in MobaXterm.
-
-1. Download and install WindTerm
-2. Create a new SSH session for VPN
-    - Session -> New session -> SSH
-      - Host: username@vpn.esc.biu.ac.il
-      - Port: 2222
-      - Label: BIU VPN
-      - Group (optional): BIU
-      - Turn off SFTP
-3. Create a new SSH session for Planet
-    - Session -> New session -> SSH
-      - Host: username@planet.cs.biu.ac.il
-      - Port: 22
-      - Label: BIU Server
-      - Group (optional): BIU
-      - Under "SSH -> Proxy" choose Jump servers and in the first one choose "BIU/BIU VPN"
-4. Set up OneKey to store the password for Planet
-    - Tool -> OneKeys -> Add new key on the left with some name, e.g. "BIU Server"
-      - Username: your username
-      - Password: your password
-5. Open "BIU Server" properties and set OneKey to the key you just created
+- WindTerm
+  - Windows, Linux, macOS
+  - active development, bugs, performance issues, but overall works
+- royalTS
+  - Windows, macOS
+  - excellent choice for macOS, a bit less user-friendly than MobaXterm for Windows
+- Termius
+  - Windows, Linux, macOS
+  - haven't tested
