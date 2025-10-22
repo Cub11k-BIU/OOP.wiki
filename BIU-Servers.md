@@ -24,6 +24,13 @@ There are [official instructions in Hebrew](https://support.esc.biu.ac.il/357/),
 3. When you first connect to this session, MobaXterm will ask you if you'd like to store the passwords from the VPN and Planet. It is recommended to indeed store them, this makes every login much easier
 4. You are done, you can now login to Planet, copy your files there (you can use drag & drop) and run your code to test if it works on BIU servers
 
+### Linux and macOS - raw SSH
+This method is recommended for people who are at least familiar with SSH, as it is much more complicated than WindTerm when uploading or downloading files to and from BIU servers.
+There are [official instructions in Hebrew](https://support.esc.biu.ac.il/649/), while this section will provide a short summary in English.
+
+1. Login command: `ssh -J username@vpn.esc.biu.ac.il:2222 username@planet.cs.biu.ac.il`
+2. Upload file: `scp -o ProxyJump=username@vpn.esc.biu.ac.il:2222 username@planet.cs.biu.ac.il:remotefilename localfilename`
+
 ### Linux and macOS - WindTerm
 
 > [!IMPORTANT]
