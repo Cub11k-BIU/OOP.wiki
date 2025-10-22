@@ -257,6 +257,7 @@ Let us represent these line segments as directed line segments and then as vecto
 `L1 -> Point p1, Point p2 -> Vector p(0, p1), Vector r(p1, p2)`
 
 `L2 -> Point q1, Point q2 -> Vector q(0, q1), Vector s(q1, q2)`
+
 $$
 \displaylines{
 p_{2} = p + r \\
