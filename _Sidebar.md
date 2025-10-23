@@ -1,7 +1,6 @@
 # BIU OOP Wiki
 
 * **[[Home]]**
-* **[[Getting Started]]**
 * **[[Installation Guide]]**
 * **[[Troubleshooting]]**
 

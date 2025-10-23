@@ -39,6 +39,9 @@ There are [official instructions in Hebrew](https://support.esc.biu.ac.il/649/),
 - royalTS
   - Windows, macOS
   - excellent choice for macOS, a bit less user-friendly than MobaXterm for Windows
+- xpipe
+  - Windows, Linux, macOS
+  - great amount of integratioтs with password vaults, etc., still not a seamless login procedure
 - Termius
   - Windows, Linux, macOS
   - haven't tested
