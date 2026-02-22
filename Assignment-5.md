@@ -1,0 +1,180 @@
+# Logic Gates Interpreter & Simplification
+
+In this assignment, we will delve into the magical world of logic. You will implement a system that can represent nested logical expressions (using variables and gates), evaluate their truth values, and simplify them mathematically.
+
+This assignment makes heavy use of **Recursion**, the **Composite Design Pattern**, and **Exception Handling**.
+
+**CRITICAL ARCHITECTURAL RULES:**
+
+1. **NO instanceof allowed.**
+2. **NO downcasting allowed (e.g., (And) myExpression).**
+
+You must rely entirely on **Polymorphism** to achieve the required behavior. Submissions violating these rules will receive a 0.
+
+## Part 1: The Expression Tree
+
+Our goal is to represent logical expressions such as: `~((T & (x | y)) ^ x)`
+Where `T` is "True", and `x` and `y` are variables. We represent these expressions as a tree, where each node is an `Expression`.
+
+You must create the following class hierarchy:
+
+* **Interfaces:** `Expression`
+* **Abstract Base Classes:** `BaseExpression`, `UnaryExpression`, `BinaryExpression`
+* **Concrete Classes:**: `Val` (holds a boolean), `Var` (holds a String name)
+* Unary: `Not`
+* Binary: `And`, `Or`, `Xor`, `Nand`, `Nor`, `Xnor`
+
+
+
+### The Expression Interface
+
+Your `Expression` interface must contain the following methods:
+
+```java
+import java.util.List;
+import java.util.Map;
+
+public interface Expression {
+    /** Evaluate the expression using the provided variable assignments. */
+    Boolean evaluate(Map<String, Boolean> assignment) throws Exception;
+
+    /** A convenience method. Like the evaluate(assignment) method above, 
+     * but uses an empty assignment. */
+    Boolean evaluate() throws Exception;
+
+    /** Returns a list of the variables in the expression. */
+    List<String> getVariables();
+
+    /** Returns a nice string representation of the expression. */
+    String toString();
+
+    /** Returns a new expression in which all occurrences of the variable 
+     * 'var' are replaced with the provided expression. */
+    Expression assign(String var, Expression expression);
+    
+    /** Returns a new expression using only Nand / Nor operations. */
+    Expression nandify();
+    Expression norify();
+
+    /** Returns a simplified version of the current expression. */
+    Expression simplify();
+}
+
+```
+
+**Implementation Note on assign():**
+When substituting a variable with a new expression via the `assign()` method, you do **not** need to create a deep copy of the provided expression. You can safely pass the exact same instance to replace every occurrence of the variable in the tree.
+
+## Part 2: Evaluation and Exceptions
+
+When evaluating an expression, we pass a `Map<String, Boolean>` containing the truth values for the variables.
+
+```java
+Expression e = new And(new Var("x"), new Val(true));
+Map<String, Boolean> assignment = new TreeMap<>();
+assignment.put("x", false);
+Boolean result = e.evaluate(assignment); // Returns false
+
+```
+
+**The Parameterless evaluate():**
+The empty `evaluate()` method is designed specifically for evaluating expressions that contain *no variables* (e.g., expressions that have already been fully assigned or only contain constants like `T` and `F`).
+
+**Exception Handling:**
+If either `evaluate(assignment)` or `evaluate()` attempts to evaluate a `Var` that has no assigned value in the map, your code cannot simply crash with a `NullPointerException`.
+
+1. You must create a custom checked exception called `MissingVariableException`.
+2. You must `throw` this exception whenever an unassigned variable is encountered during evaluation.
+3. Because it is a checked exception, any code calling `evaluate()` must explicitly handle it. In your test classes or main execution blocks, you must use a `try-catch` block to catch the exception and gracefully print an error message, rather than allowing the program execution to halt unexpectedly.
+
+## Part 3: String Representations
+
+You must strictly adhere to these string representations for the automatic tester:
+
+* Truth values: `T` or `F`
+* Variables: their string name (e.g., `x`)
+* Binary expressions require spaces and enclosing parentheses:
+* `And(x, y)` -> `(x & y)`
+* `Or(x, y)` -> `(x | y)`
+* `Xor(x, y)` -> `(x ^ y)`
+* `Nand(x, y)` -> `(x A y)`
+* `Nor(x, y)` -> `(x V y)`
+* `Xnor(x, y)` -> `(x # y)`
+
+
+* Unary expressions require parentheses but no spaces: `Not(x)` -> `~(x)`
+
+## Part 4: Universal Gates (Nandify & Norify)
+
+In logic design, NAND and NOR are "universal gates," meaning any logical expression can be built using *only* NAND gates or *only* NOR gates.
+
+* `nandify()` must return a new, equivalent `Expression` tree consisting exclusively of `Nand`, `Var`, and `Val` objects.
+* `norify()` must return a new, equivalent `Expression` tree consisting exclusively of `Nor`, `Var`, and `Val` objects.
+
+## Part 5: Logical Simplification
+
+Expressions can often be shortened. The `simplify()` method must return a new, mathematically simplified `Expression`.
+
+Because you cannot use `instanceof` or downcasting, you must design your simplification rules using polymorphism (e.g., an `And` object asking its left and right children what kind of simplifications they can offer).
+
+Implement the following simplification rules (where `X` represents *any* sub-expression, not just a variable, `1` represents `Val(true)`, and `0` represents `Val(false)`):
+
+* **AND (`&`)**
+  * `X & 1 -> X`
+  * `X & 0 -> 0`
+  * `X & X -> X`
+
+
+* **OR (`|`)**
+  * `X | 1 -> 1`
+  * `X | 0 -> X`
+  * `X | X -> X`
+
+
+* **XOR (`^`)**
+  * `X ^ 1 -> ~(X)`
+  * `X ^ 0 -> X`
+  * `X ^ X -> 0`
+
+
+* **NAND (`A`)**
+  * `X A 1 -> ~(X)`
+  * `X A 0 -> 1`
+  * `X A X -> ~(X)`
+
+
+* **NOR (`V`)**
+  * `X V 1 -> 0`
+  * `X V 0 -> ~(X)`
+  * `X V X -> ~(X)`
+
+
+* **XNOR (`#`)**
+  * `X # X -> 1`
+
+
+
+**Evaluating Identity (X vs X):**
+When applying rules like `X & X -> X`, how do you know if the left sub-expression is identical to the right sub-expression?
+Two expressions are considered identical if their **truth tables** match exactly. This means they must contain the exact same set of variables, and when evaluated against all possible true/false assignments of those variables, they yield the exact same results.
+
+**The Tie-Breaker Rule:**
+When a simplification rule requires you to keep one expression over an identical one (for example, choosing which side to keep in `X | Y -> X` when `X` and `Y` are logically equivalent), you must always choose the expression with the **shorter string representation** (i.e., the one where `toString().length()` is smaller).
+
+**Deep Simplification Rule:**
+An expression containing NO variables must be completely evaluated to its final truth value.
+Example: `((T & T) | F) ^ T` -> `F`.
+
+## What to Submit
+
+Submit all created `.java` files, including your custom `MissingVariableException`.
+Additionally, provide an `ExpressionsTest` class with a `main` method that executes the following sequence EXACTLY:
+
+1. Create an expression with at least three variables.
+2. Print the expression.
+3. Print the evaluated value of the expression with an assignment for every variable.
+4. Print the Nandified version of the expression.
+5. Print the Norified version of the expression.
+6. Print the simplified version of the expression.
+
+Each output must be on a new line with no extra text. Catch any exceptions thrown during this process and print a clean error message rather than a stack trace.
