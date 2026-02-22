@@ -42,6 +42,8 @@ Represents a distinct level in the parking lot.
 
 ## Part 3: Business Logic & Core Methods
 
+The entry-point of the system should be called `ParkingLot`.
+
 Your `ParkingLot` class must implement the following `public` methods to interact with the system:
 
 ### 1. Parking a Vehicle
