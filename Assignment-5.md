@@ -13,10 +13,143 @@ You must rely entirely on **Polymorphism** to achieve the required behavior. Sub
 
 ## Part 1: The Expression Tree
 
-Our goal is to represent logical expressions such as: `~((T & (x | y)) ^ x)`
-Where `T` is "True", and `x` and `y` are variables. We represent these expressions as a tree, where each node is an `Expression`.
+### Introduction
 
-You must create the following class hierarchy:
+Our goal is to represent logical expressions such as:
+
+```
+(~((T & (x | y))^x))
+```
+
+Where `T` is a value of "True", and the following symbols are used for logical operators:
+
+
+| Symbol | Operator Name | Description                |
+|--------|--------------|----------------------------|
+| `~`    | not          | Logical NOT (negation)     |
+| `\|`   | or           | Logical OR (disjunction)   |
+| `&`    | and          | Logical AND (conjunction)  |
+| `^`    | xor          | Logical XOR (exclusive or) |
+
+
+Here, `x` and `y` are variables.
+
+Note that this somewhat complicated expression is composed of atomic expressions which are either binary or unary, arranged in a tree structure. The expression itself is the root of the tree.
+
+Unary operators perform an action with a single operand, while binary operators perform actions with two operands.
+
+The unary expressions are:
+
+* `Var("x")` indicating that `x` is a variable.
+* `Not(x)` indicating the negation of the value of x.
+
+The binary expressions are:
+
+* `Or(x, y)` indicating the "or" of `x, y`.
+* `And(x, y)` indicating the "and" of `x, y`.
+* `Xor(x, y)` indicating the "xor" of `x, y`.
+
+We also have a `Val(F)` expression indicating the logical value "False", and `Val(T)` for the logical value "True".
+
+Assuming we represent each of the atomic expressions as a Class of the same name that takes its arguments in the constructor, we can create the expression above in Java using:
+
+```java
+Expression e = new Not(
+                  new Xor(
+                     new And(
+                        new Val(true),
+                        new Or(
+                           new Var("x"),
+                           new Var("y")
+                        )
+                     ),
+                     new Var("x")
+                  )
+               );
+```
+
+The tree is given below:
+
+![expressionTree1](https://github.com/user-attachments/assets/9be3ef9a-365e-429c-921f-dbdf969b2cdc)
+
+
+Note that all the nodes in the tree are expressions (according to the `Expression` interface):
+
+![expressionTree](https://github.com/user-attachments/assets/a343bc41-4e5d-4ecd-a00b-26ec2be51386)
+
+
+Similarly, we could represent `(x & y) ^ T` as:
+
+```java
+Expression e2 = new Xor(new And(new Var("x"), new Var("y")), new Val(true));
+```
+
+Once we have an expression, we would like to be able to:
+
+* **Get a nice and readable string representation:**
+
+```java
+String s = e2.toString();
+System.out.println(s);
+```
+
+Should print:
+
+```
+((x & y) ^ T)
+```
+
+* **Ask about the variables in the expression:**
+
+```java
+List<String> vars = e2.getVariables();
+for (String v : vars) {
+   System.out.println(v);
+}   
+```
+
+Should print:
+
+```
+x
+y
+```
+
+* **Assign values to variables:**
+
+```java
+Expression e3 = e2.assign("y", e2);
+System.out.println(e3);
+// ((x & ((x & y) ^ T)) ^ T)
+e3 = e3.assign("x", new Val(false));
+System.out.println(e3);
+// ((F & ((F & y) ^ T)) ^ T)
+```
+
+In the first `assign` the variable `y` was assigned the Expression `(x & y) ^ T`, while in the second `assign` the variable `x` was assigned the Expression `False`.
+* **Evaluate its value for a given variable assignment to values:**
+
+```java
+Map<String, Boolean> assignment = new TreeMap<>();
+assignment.put("x", true);
+assignment.put("y", false);
+Boolean value = e2.evaluate(assignment);
+System.out.println("The result is: " + value);
+```
+
+Should print:
+
+```
+The result is: true
+```
+
+In this last example, we make use of the `java.util.Map` interface for mapping keys to values. We created a map called `assignment` mapping the value `"x"` to `True` and the value `"y"` to `False`, and then evaluated the expression `e2` with these values, resulting in (True And False) Xor True, which is True.
+
+### Class Hierarchy
+
+You should also implement the abstract base classes `BaseExpression`, `UnaryExpression` and `BinaryExpression`, and have the different expression classes inherit from them, according to the following hierarchy:
+
+![uml](https://github.com/user-attachments/assets/44c43e80-71d0-4e84-be38-86f873d8034f)
 
 * **Interfaces:** `Expression`
 * **Abstract Base Classes:** `BaseExpression`, `UnaryExpression`, `BinaryExpression`
