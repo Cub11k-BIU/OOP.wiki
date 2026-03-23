@@ -4,14 +4,15 @@ This week, we are taking a major leap forward into Object-Oriented Design (OOD) 
 
 In the real world, requirements change constantly. What if the parking lot management wants to introduce a new pricing model? What if they want to change how cars are assigned to spots? In this assignment, you will refactor your existing system to adhere to SOLID principles and utilize Design Patterns to make your code robust and adaptable.
 
+Note that while we didn't explicitly study SOLID or DDD, it is still possible to implement some of it on an intuitive level. That's what we're going to do!
 ## Part 1: Layered Architecture (DDD)
 
 Currently, your `ParkingLot` class likely handles both the business logic of parking cars and the formatting of output to the console. This violates the Single Responsibility Principle.
 
 Your first task is to separate your code into distinct layers:
 
-* **Domain Layer:** This layer should contain all the business rules (your `Vehicle`, `ParkingSpot`, and `ParkingLot` logic). It must be entirely decoupled from how data is displayed.
-* **UI Layer:** You must move all display functionality into a dedicated UI layer. The `displayParkingRecords()` method should no longer live inside your core domain model. Instead, your domain should return data structures that the UI layer then formats and prints to standard output.
+* **Domain Layer:** This layer should contain all the business rules (your `Vehicle`, `ParkingSpot`, and `ParkingLot` logic). It must be entirely decoupled from how data is displayed. Your `ParkingLot` must expose a `getRecords()` method that returns the current parking records so that the UI layer can consume them.
+* **UI Layer (`ParkingLotDisplay`):** You must move all display functionality into a dedicated class called `ParkingLotDisplay`. The `displayParkingRecords()` method should no longer live inside your core domain model. Instead, `ParkingLotDisplay` should accept the records from the domain layer and handle all formatting and printing to standard output.
 
 ## Part 2: State Management & Design Autonomy
 
@@ -42,19 +43,20 @@ public interface TimingStrategy {
 
 ### 2. `FeeStrategy`
 
-You must add a Strategy pattern for the hourly rate choice. This interface calculates the final cost based on the lot's base rate and the time calculated by the `TimingStrategy`.
+You must add a Strategy pattern for fee calculation. This interface calculates the final cost based on the time calculated by the `TimingStrategy`. Each implementation defines its own pricing constant internally.
 
 ```java
 public interface FeeStrategy {
     /**
      * Calculates the final parking fee.
+     * The hourly rate is defined as a constant within each implementation.
      */
-    int calculateFee(int hourlyRate, int billableTime);
+    int calculateFee(int billableTime);
 }
 
 ```
 
-* **Required Implementation 1:** The standard pricing model where the fee is simply `hourlyRate * billableTime`.
+* **Required Implementation 1:** The standard pricing model where the fee is simply `hourlyRate * billableTime` (with `hourlyRate` defined as a constant in the implementation).
 * **Required Implementation 2:** A new pricing model of your choice (e.g., a VIP strategy that caps the maximum fee, or a strategy that applies a discount).
 
 ### 3. `ParkingStrategy`
@@ -75,8 +77,18 @@ public interface ParkingStrategy {
 ```
 
 * **Required Implementation 1:** The original logic from Assignment 3: iterating floors and spots in ascending order to find the *smallest possible spot* that fits the vehicle.
-* **Required Implementation 2:** A new algorithm that finds the *closest available spot* (e.g., the absolute lowest Spot ID that fits the vehicle, regardless of whether a smaller spot exists further away).
+* **Required Implementation 2:** A new algorithm that finds the *closest available spot* to the entrance. "Closest" is defined as the spot with the lowest floor number first, then the lowest Spot ID on that floor. Unlike the first strategy, this algorithm picks the **first fitting spot** regardless of whether a smaller spot exists further away.
 
 ## Part 4: System Integration
 
-Update your `ParkingLot` class to accept these strategies via its constructor. Your `parkVehicle` and `unparkVehicle` methods must now rely entirely on these injected interfaces rather than hardcoded rules.
+Add a new constructor to your `ParkingLot` class that accepts these strategies as parameters:
+
+```java
+public ParkingLot(ParkingStrategy parkingStrategy, TimingStrategy timingStrategy, FeeStrategy feeStrategy)
+```
+
+Keep the default no-argument constructor from Assignment 3, which should use the original Assignment 3 behaviors as default strategies. Your `parkVehicle` and `unparkVehicle` methods must now rely entirely on these injected interfaces rather than hardcoded rules.
+
+Note that the hourly rate constant previously defined in `ParkingLot` (Assignment 3) should now be moved into the `FeeStrategy` implementations, since pricing is now the strategy's responsibility.
+
+The `-1` return behavior of `unparkVehicle` when no vehicle with the given license plate is found (as defined in Assignment 3) must be preserved.

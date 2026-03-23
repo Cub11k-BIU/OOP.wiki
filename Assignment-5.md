@@ -38,9 +38,13 @@ Note that this somewhat complicated expression is composed of atomic expressions
 
 Unary operators perform an action with a single operand, while binary operators perform actions with two operands.
 
-The unary expressions are:
+The leaf expressions are:
 
 * `Var("x")` indicating that `x` is a variable.
+* `Val(T)` or `Val(F)` indicating a logical constant.
+
+The unary expressions are:
+
 * `Not(x)` indicating the negation of the value of x.
 
 The binary expressions are:
@@ -48,8 +52,6 @@ The binary expressions are:
 * `Or(x, y)` indicating the "or" of `x, y`.
 * `And(x, y)` indicating the "and" of `x, y`.
 * `Xor(x, y)` indicating the "xor" of `x, y`.
-
-We also have a `Val(F)` expression indicating the logical value "False", and `Val(T)` for the logical value "True".
 
 Assuming we represent each of the atomic expressions as a Class of the same name that takes its arguments in the constructor, we can create the expression above in Java using:
 
@@ -102,13 +104,13 @@ Should print:
 * **Ask about the variables in the expression:**
 
 ```java
-List<String> vars = e2.getVariables();
+Set<String> vars = e2.getVariables();
 for (String v : vars) {
    System.out.println(v);
-}   
+}
 ```
 
-Should print:
+Should print (order may vary):
 
 ```
 x
@@ -164,19 +166,19 @@ You should also implement the abstract base classes `BaseExpression`, `UnaryExpr
 Your `Expression` interface must contain the following methods:
 
 ```java
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface Expression {
     /** Evaluate the expression using the provided variable assignments. */
     Boolean evaluate(Map<String, Boolean> assignment) throws Exception;
 
-    /** A convenience method. Like the evaluate(assignment) method above, 
+    /** A convenience method. Like the evaluate(assignment) method above,
      * but uses an empty assignment. */
     Boolean evaluate() throws Exception;
 
-    /** Returns a list of the variables in the expression. */
-    List<String> getVariables();
+    /** Returns the set of unique variables in the expression. */
+    Set<String> getVariables();
 
     /** Returns a nice string representation of the expression. */
     String toString();
@@ -283,6 +285,8 @@ Implement the following simplification rules (where `X` represents *any* sub-exp
 
 
 * **XNOR (`#`)**
+  * `X # 1 -> X`
+  * `X # 0 -> ~(X)`
   * `X # X -> 1`
 
 
@@ -292,7 +296,7 @@ When applying rules like `X & X -> X`, how do you know if the left sub-expressio
 Two expressions are considered identical if their **truth tables** match exactly. This means they must contain the exact same set of variables, and when evaluated against all possible true/false assignments of those variables, they yield the exact same results.
 
 **The Tie-Breaker Rule:**
-When a simplification rule requires you to keep one expression over an identical one (for example, choosing which side to keep in `X | Y -> X` when `X` and `Y` are logically equivalent), you must always choose the expression with the **shorter string representation** (i.e., the one where `toString().length()` is smaller).
+When a simplification rule involves two logically equivalent sub-expressions (e.g., `X & X -> X`), you must choose the one with the **shorter string representation** (i.e., the one where `toString().length()` is smaller). For example, if the left side simplifies to `(a | b)` and the right side simplifies to `((a | b) & T)`, both are logically equivalent, but the left side has a shorter string — so it should be kept.
 
 **Deep Simplification Rule:**
 An expression containing NO variables must be completely evaluated to its final truth value.

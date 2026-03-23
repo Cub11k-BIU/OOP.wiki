@@ -76,7 +76,7 @@ class Point {
 	}
 
 	/**
-	 * Return True if `this` has the same coordinates as `other`.
+	 * Return true if `this` has the same coordinates as `other`.
 	 */
 	public boolean isEqual(Point other) {
 		// ...
@@ -119,7 +119,7 @@ class LineSegment {
 	/**
 	 * Getter for p2.
 	 */
-	public Point getEnd() {
+	public Point getP2() {
 		// ...
 	}
 
@@ -160,7 +160,7 @@ class LineSegment {
 }
 ```
 ## Part 4: Check if point belongs to a line segment
-Determine whether a `Point` belongs to a `DirectedLineSegment`.
+Determine whether a `Point` belongs to a `LineSegment`.
 In order to solve this problem , we will use the line equation.
 
 $$

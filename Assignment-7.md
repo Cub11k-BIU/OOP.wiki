@@ -29,7 +29,8 @@ You will need a class to represent the items stored in your cache.
 Create the main `LRUCache` class with the following methods:
 
 * `__init__(self, capacity)`
-  * Initializes the cache with a fixed integer capacity `n`.
+  * Initializes the cache with a fixed integer capacity.
+  * If `capacity` is 0 or negative, raise a `ValueError`.
   * Setup your underlying data structures here.
 
 * `put(self, key, value)`

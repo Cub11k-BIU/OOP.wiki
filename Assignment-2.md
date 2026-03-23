@@ -126,7 +126,7 @@ And the following methods:
 - `static Vector sum(Vector first, Vector second)` - return the vector sum of `first` and `second`
 - `Vector scale(double scalar)` - return the scaled version of `this`, e.g. multiply `this` by `scalar`
 - `double crossProduct(Vector other)` - return the [cross product](https://www.mathsisfun.com/algebra/vectors-cross-product.html) between `this` and `other`
-- `double dotProduct(Vector other)` - return the [dot product](https://www.mathsisfun.com/algebra/vectors-dot-product.html) between two `this` and `other`
+- `double dotProduct(Vector other)` - return the [dot product](https://www.mathsisfun.com/algebra/vectors-dot-product.html) between `this` and `other`
 ```java
 /**
  * Class Vector.
@@ -143,14 +143,14 @@ class Vector {
 	/**
 	 * Return the `x` coordinate of this vector.
 	 */
-	public Point getX() {
+	public double getX() {
 		// ...
 	}
 
 	/**
 	 * Return the `y` coordinate of this vector.
 	 */
-	public Point getY() {
+	public double getY() {
 		// ...
 	}
 
@@ -308,7 +308,7 @@ $$
 \displaylines{
 \text{Let's take a look at the collinear case} \\
 \text{How do we find the actual intersection?} \\
-\text{We'll use out initial points and some vector calculus} \\
+\text{We'll use our initial points and some vector calculus} \\
 \text{First, we can safely assume all four points to be on the same line} \\
 \text{Let's represent all of them as a scalar along vector } r: \\
 D(p_{1}) = 0 \\
@@ -355,9 +355,9 @@ t_{\text{end}} = \min(D(p_{2}), D(q_{2})) \\
 }
 $$
 
-Add the following methods to class `LineSegment`:
-- `boolean intersectsWith(LineSegment other)`
-- `LineSegment intersectionSegment(LineSegment other)`
+Add the following methods to your `LineSegment` class from Assignment 1:
+- `boolean intersectsWith(LineSegment other)` - return `true` if `this` intersects with `other`
+- `LineSegment intersectionSegment(LineSegment other)` - return the intersection segment between `this` and `other`, or `null` if they do not intersect
 
 ## Part 3: Combining everything
 - Create and test all directed line segment methods
