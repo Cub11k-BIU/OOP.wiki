@@ -53,9 +53,23 @@ Instead, as discussed in practice, Python relies on naming conventions. To ensur
 
 ## What to Submit
 
-* Your Python source file (e.g., `lru_cache.py`) containing the `Node` and `LRUCache` classes.
-* A `main.py` test script that thoroughly tests your implementation. Your test script should prove that:
+You must submit **two Python files at the root of your project** with the following exact names:
+
+* `lru_cache.py` — contains the `Node` and `LRUCache` classes. The filename and both class names are part of the spec; the grading system imports `LRUCache` from `lru_cache` by name.
+* `main.py` — a demonstration / test script that exercises your implementation. Your script should clearly demonstrate that:
   1. The cache respects its capacity limit.
   2. The least recently used item is correctly evicted.
   3. Calling `get` updates an item's status to most recently used.
   4. Calling `put` on an existing key updates its value and status.
+
+### Locked API surface
+
+The public surface of an `LRUCache` instance must be **exactly** `get` and `put`. Any additional non-underscore attribute or method on `LRUCache` instances (helpers, size accessors, debug hooks, exposed dictionaries, etc.) violates the encapsulation requirement and will be flagged by automated grading. Any internal state — `Node` references, the dict, head/tail pointers, capacity — must use `__name` (double-underscore) so Python name-mangles it.
+
+### Standard library only
+
+Your implementation must use only the Python **standard library**. The grading environment is a clean CPython 3 interpreter with no third-party packages installed. Do not `import` anything outside the stdlib, and do not assume `pip install` is available.
+
+### Grading entry point
+
+The grading system runs your code through the provided Ant build (the same workflow as the Java assignments). You do not need to create or modify any build files; submit `lru_cache.py` and `main.py` and the rest is handled by the test harness.
