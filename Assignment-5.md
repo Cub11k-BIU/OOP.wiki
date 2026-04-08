@@ -43,6 +43,10 @@ The leaf expressions are:
 * `Var("x")` indicating that `x` is a variable.
 * `Val(T)` or `Val(F)` indicating a logical constant.
 
+**Variable name constraints:** A variable name must be a non-empty string of letters and digits beginning with a lowercase letter.
+
+For those interested, a valid regex for the variable name would be: `[a-z][a-zA-Z0-9]*`
+
 The unary expressions are:
 
 * `Not(x)` indicating the negation of the value of x.
@@ -252,6 +256,8 @@ Expressions can often be shortened. The `simplify()` method must return a new, m
 
 Because you cannot use `instanceof` or downcasting, you must design your simplification rules using polymorphism (e.g., an `And` object asking its left and right children what kind of simplifications they can offer).
 
+Simplification is **recursive**: each expression must first simplify its children and then apply the local rule (if any) to the simplified children. As a consequence, simplification rules below should be read as applying to the *recursively simplified* sub-expressions, and each rule applies in either direction (e.g., `X & 1 -> X` covers both `X & 1` and `1 & X`).
+
 Implement the following simplification rules (where `X` represents *any* sub-expression, not just a variable, `1` represents `Val(true)`, and `0` represents `Val(false)`):
 
 * **AND (`&`)**
@@ -304,14 +310,4 @@ Example: `((T & T) | F) ^ T` -> `F`.
 
 ## What to Submit
 
-Submit all created `.java` files, including your custom `MissingVariableException`.
-Additionally, provide an `ExpressionsTest` class with a `main` method that executes the following sequence EXACTLY:
-
-1. Create an expression with at least three variables.
-2. Print the expression.
-3. Print the evaluated value of the expression with an assignment for every variable.
-4. Print the Nandified version of the expression.
-5. Print the Norified version of the expression.
-6. Print the simplified version of the expression.
-
-Each output must be on a new line with no extra text. Catch any exceptions thrown during this process and print a clean error message rather than a stack trace.
+Submit all created `.java` files, including your custom `MissingVariableException`. A `Main` class with an empty `main` method is sufficient — your implementation will be graded by an automated test suite that exercises `evaluate`, `nandify`, `norify`, and `simplify` on a variety of expressions and verifies **behavioral equivalence** (matching truth tables across all variable assignments), not specific stdout output. The only string-level contracts that are graded are the `toString()` formats locked in Part 3.
