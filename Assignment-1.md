@@ -89,13 +89,15 @@ Each line segment should have the following properties(fields):
 - Point `p1`
 - Point `p2`
 And the following methods:
-- `Point getP1()` - return point `p1`
-- `Point getP2()` - return point `p2`
-- `void setP1(Point p1)` - assign point `p1`
-- `void setP2(Point p2)` - assign point `p2`
+- `Point getP1()` - return a **copy** of point `p1`
+- `Point getP2()` - return a **copy** of point `p2`
+- `void setP1(Point p1)` - store a **copy** of point `p1`
+- `void setP2(Point p2)` - store a **copy** of point `p2`
 - `double length()` - return the length of this line segment
 - `Point middle()` - return the middle point of this line segment
 - `boolean isEqual(LineSegment other)` - return `true` if `this` has the same p1 and p2 as `other`. Direction does not matter!
+
+> **Encapsulation — important.** `Point` is mutable (it has `setX`/`setY`), so a `LineSegment` must not share its internal points with the outside world. The constructor and the setters must store **copies** of the points they receive, and the getters must return **copies** of `p1`/`p2`. Otherwise external code holding a reference to a point you stored (or one you returned) could reach in and change a segment's endpoint behind its back. The goal: a segment's endpoints can only change through its own setters, never through a leaked reference.
 ```java
 /**
  * Class LineSegment.

@@ -10,16 +10,18 @@ Each directed line segment should have the following properties(fields):
 - Point `end`
 
 And the following methods:
-- `Point getStart()` - return point `start`
-- `Point getEnd()` - return point `end`
-- `void setStart(Point start)` - assign point `start`
-- `void setEnd(Point end)` - assign point `end`
+- `Point getStart()` - return a **copy** of point `start`
+- `Point getEnd()` - return a **copy** of point `end`
+- `void setStart(Point start)` - store a **copy** of point `start`
+- `void setEnd(Point end)` - store a **copy** of point `end`
 - `double length()` - return the length of this line segment
 - `Point middle()` - return the middle point of this line segment
 - `boolean isEqual(DirectedLineSegment other)` - return `true` if `this` has the same start and end as `other`. Direction matters!
 - `DirectedLineSegment inverse()` - return the inverse of `this`, e.g. swap `start` and `end`
 - `LineSegment toLineSegment()` - return the line segment of `this`, direction does not matter.
   - This method is very important, as it provides a way to treat `DirectedLineSegment` object as a `LineSegment`, to create a `LineSegment` from `DirectedLineSegment` without creating a circular dependency.
+
+> **Encapsulation — important.** As with `LineSegment`, `Point` is mutable, so a `DirectedLineSegment` must not leak its internal points. The constructor and setters must store **copies** of the points they receive, and the getters must return **copies** of `start`/`end`, so the segment's endpoints can only change through its own setters — never through a reference held by outside code.
 ```java
 /**
  * Class DirectedLineSegment.
