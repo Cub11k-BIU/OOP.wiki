@@ -26,7 +26,7 @@ Read these before writing anything. Items marked **(stub)** are the ones you mus
 
 * `BoardEntity` (abstract) with `Snake` and `Ladder` subclasses — immutable `start` / `end`. **Constructor validation is a (stub).**
 * `Board` — immutable; extends the provided `AbstractBoard` (which supplies `getSize()`); `getDestination(int cell)` is a **(stub)**.
-* `Player` — immutable; extends the provided `AbstractPlayer`; `getName()` / `getPosition()` and the position-0 constructor are provided; `moveTo(int)` is a **(stub)**.
+* `Player` — immutable; extends the provided `AbstractPlayer`, which supplies `getName()` / `getPosition()`. Your `Player` file holds only its constructor and the `moveTo(int)` **(stub)**.
 * `Dice` interface with `RandomDice` (Singleton, `getInstance()`) and `RiggedDice` (constructed from an `int[]`, cycles through it). **`RiggedDice` is your primary testing tool** — it makes the game deterministic. Both are provided.
 * `TurnSnapshot` — immutable; `getName()`, `getRolled()`, `getPlayers()` (unmodifiable). Provided.
 * `GameEngine` — extends the provided `AbstractGameEngine`, which supplies the turn loop (`playTurn()`), `isGameOver()`, `getWinner()`, `getCurrentPlayer()`, `getHistory()`, and `saveHistory(String)`. You implement `isOvershoot(int, int)`, `applyRoll(int, int)`, and `isWinningPosition(int)` **(stubs)**.
