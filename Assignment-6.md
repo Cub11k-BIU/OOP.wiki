@@ -95,7 +95,7 @@ var alice = GameFactory.player("Alice");
 var engine = GameFactory.engine(board, List.of(alice, GameFactory.player("Bob")), new RiggedDice(new int[]{3}));
 ```
 
-Constructing through `GameFactory` is required for your tests to be picked up by the automated grader. `RiggedDice` is provided as-is, so you may construct it directly with `new`. Tests that build the stub-backed types directly with `new` (e.g. `new GameEngine(...)`) may not be graded.
+Constructing through `GameFactory` is **required**. The test-quality portion of the grade runs your suite against a reference implementation that `GameFactory` chooses for you; a test that builds the stub-backed types directly with `new` (e.g. `new GameEngine(...)`) is permanently bound to your own classes, so it is **not exercised during test-quality grading and earns no credit there**. `RiggedDice` is provided as-is, so you may construct it directly with `new`.
 
 **Unit tests** — test your Part 2 methods directly, across their edge cases:
 
