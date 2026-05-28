@@ -4,6 +4,22 @@ Up to this point, our assignments have heavily focused on mathematical operation
 
 In this assignment, you will build the core domain model for an automated parking lot system. You will need to utilize Inheritance, Abstract classes, Interfaces, and Collections to manage the lot's state and logic.
 
+## Part 0: Plan Your Design First (UML)
+
+Before writing a single line of code, you must plan your design. Well-structured object-oriented systems are designed *before* they are implemented — building that habit is the point of this part.
+
+Produce a **UML class diagram** that models the system described in the parts below. Your diagram must show:
+
+* Every class and interface you intend to create (`Vehicle`, `Bike`, `Car`, `Truck`, `ParkingSpot`, `ParkingFloor`, `ParkingLot`, and any others you introduce).
+* Each class's key fields and public methods.
+* The **relationships** between them, using correct UML notation:
+  * **Inheritance** — e.g. `Bike` / `Car` / `Truck` extending the abstract `Vehicle` — drawn with the hollow-triangle arrow.
+  * **Composition / aggregation** — e.g. a `ParkingFloor` holds many `ParkingSpot`s and a `ParkingLot` holds many `ParkingFloor`s — annotated with multiplicities (`1`, `*`, `0..1`, etc.).
+
+You may use any tool you like (draw.io, PlantUML, Mermaid, Lucidchart, …) or even draw it neatly by hand and photograph it. Submit it at the root of your project as `design.<ext>`. Acceptable forms are a rendered image (`.png` / `.pdf`), text-based source (`.puml` / `.md`), **or both** — e.g. a `.puml` source alongside its rendered `.png`. Submitting both the source and a rendered image is encouraged, since the source is easy to revise and the image is easy to read.
+
+This diagram is a **required deliverable**. It does not need to match your final code perfectly — designs evolve as you implement — but it must be a genuine, complete plan of the system, not a picture reverse-engineered from finished code.
+
 ## Part 1: Vehicle Hierarchy
 
 Your system must handle different types of vehicles. You will need to design an `abstract class Vehicle` that encapsulates the common properties of all vehicles.
@@ -137,7 +153,7 @@ Think about storing parking records in a way that allows for easy display (retri
 
 **Output Requirements:**
 
-* Records **must** be printed in the exact same order that they were created (insertion order). *(Design constraint: You must carefully consider which Java Collection allows for easy display/retrieval while preserving insertion order!)*
-* Use the format `<SpotID> : <Vehicle license plate>` *(extra space characters are not critical, empty lines are critical - think why)*.
+* Records **must** be printed in the exact same order that they were created (insertion order). *(Design constraint: carefully consider which Java Collection preserves insertion order while also supporting easy removal of a record from the middle.)*
+* Use the format `<SpotID> : <Vehicle license plate>`. Extra spaces around the `:` are not critical, but **blank lines are**: print only the currently active records, with **no blank lines**. In particular, when a vehicle in the middle of the order is unparked, its record must disappear entirely and **not** leave a gap (an empty line) where it used to be. *(Think about why a naïve structure — e.g. a spot-indexed array — would print such gaps, and choose your collection accordingly.)*
 * Each parking record should be printed on a separate line.
 * *Note: The angle brackets `< >` are not part of the format.* For example: `12 : 859-05-734`.

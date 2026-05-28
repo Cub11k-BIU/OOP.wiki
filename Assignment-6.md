@@ -1,130 +1,133 @@
-# Assignment 6: Snakes and Ladders (Immutability, History & I/O)
+# Snakes and Ladders (Testing a Provided Engine)
 
-In this assignment, you will design the classic board game **Snakes and Ladders**. You will architect the system with a focus on **State Management**, the **Singleton Pattern**, **Immutability**, **File I/O**, and **Serialization**. 
+In the previous assignments you *built* systems. This time you will **complete and test** one. Writing good tests — choosing scenarios that pin down behavior, controlling non-determinism, and catching bugs before they ship — is one of the most valuable skills in software engineering, so this assignment is built around it.
 
-Instead of a basic game loop that overwrites the current moment, your system must maintain a complete history of the game's progression. This will allow us to serialize the entire match and hypothetically "scroll" through the turns after the game finishes.
+You are given a **reference implementation** of a Snakes and Ladders engine, complete except for a set of clearly-marked stub methods spread across the `Board`, `Snake` / `Ladder`, `Player`, and `GameEngine` classes. Your job has two halves:
 
-## Part 1: Domain Entities & Structural Sharing
+1. **Complete the stubs** — small, well-specified methods the engine depends on.
+2. **Write a thorough JUnit test suite** that proves the engine obeys every rule below.
 
-You must design the core entities of the game to be memory-efficient. If we save the game state every turn, deep copying every player would waste massive amounts of memory. Instead, we will use **Structural Sharing** via Immutability.
+You do **not** need to design the architecture from scratch — the class structure, immutability scheme, the Singleton dice, the turn loop, and the file I/O are all provided. Read the provided code carefully before you start; understanding how the pieces fit together is part of the exercise.
 
-### 1. The BoardEntity Hierarchy
-Create an abstract base class `BoardEntity` to represent objects on the board that transport players.
-* It must have two `final` integer fields: `start` and `end`.
-* Create two concrete subclasses: `Snake` and `Ladder`.
-* **Validation:** In the constructor of `Snake`, you must throw an `IllegalArgumentException` if `start <= end` (you slide *down* a snake). In `Ladder`, throw the exception if `start >= end` (you climb *up* a ladder).
+## Part 1: The Game and Its Rules
 
-### 2. The Board
-Create a `Board` class.
-* It should have an `int size` (typically 100).
-* It should maintain a collection linking a cell to its destination if a `Snake` or `Ladder` exists there.
-* Because the board's layout does not change during the game, this class must be **immutable** after construction.
+The provided engine models the classic board game. You must understand these rules precisely, because both your implementation and your tests depend on them.
 
-Constructor:
+* **Board:** Cells `1..size` (typically 100). Some cells are the `start` of a `Snake` (slides you *down*: `start > end`) or a `Ladder` (climbs you *up*: `start < end`).
+* **Players:** At least 2, taking turns in list order, cycling back to the first after the last. Every player starts at position `0` ("off the board"); the first roll moves them to `roll_value`.
+* **Movement:** On a turn, the current player rolls the dice and advances by the rolled value. If they land on a cell that is the `start` of a snake or ladder, they are immediately transported to its `end`.
+* **Winning:** A player must land **exactly** on the final cell to win. A roll that would overshoot the final cell leaves their position **unchanged** (an *overshoot*).
+* **Extra turn:** Rolling a 6 grants an immediate extra turn — even if the player was transported by a snake or ladder. **But** if the roll resulted in an overshoot, the turn ends with no extra turn.
+* **Snapshots:** At the end of every turn (overshoots and extra turns included), the engine records an immutable `TurnSnapshot` of the moment.
+
+### The provided classes
+
+Read these before writing anything. Items marked **(stub)** are the ones you must implement in Part 2; everything else is provided and working.
+
+* `BoardEntity` (abstract) with `Snake` and `Ladder` subclasses — immutable `start` / `end`. **Constructor validation is a (stub).**
+* `Board` — immutable; `getSize()` provided; `getDestination(int cell)` is a **(stub)**.
+* `Player` — immutable; `getName()` / `getPosition()` provided; `moveTo(int)` is a **(stub)**.
+* `Dice` interface with `RandomDice` (Singleton, `getInstance()`) and `RiggedDice` (constructed from an `int[]`, cycles through it). **`RiggedDice` is your primary testing tool** — it makes the game deterministic. Both are provided.
+* `TurnSnapshot` — immutable; `getName()`, `getRolled()`, `getPlayers()` (unmodifiable). Provided.
+* `GameEngine` — `GameEngine(Board, List<Player>, Dice)`, `playTurn()`, `isGameOver()`, `getWinner()`, `getCurrentPlayer()`, `getHistory()`, `saveHistory(String)` are all provided. `isOvershoot(int, int)`, `applyRoll(int, int)`, and `isWinningPosition(int)` are **(stubs)**.
+* Board configuration loading (`board.txt`) and `saveHistory` output are provided and working.
+* `GameFactory` (provided) — static factory methods `board(...)`, `snake(...)`, `ladder(...)`, `player(...)`, `engine(...)` that build the stub-backed types. **Your tests must create these objects through `GameFactory`** (see Part 3).
+
+## Part 2: Complete the Engine (Implement the Stubs)
+
+The provided code compiles, but the methods below are left as stubs marked `// TODO`. The engine's `playTurn()` loop (provided) calls into them, so the game does not behave correctly until they are implemented. Most are **pure** functions — ideal unit-testing targets — and the two entity constructors are about validation.
+
+### `Board`
 
 ```java
-public Board(int size, List<BoardEntity> entities)
+public int getDestination(int cell)
 ```
 
-The board is fully defined at construction time and cannot be modified afterwards.
+Return the destination after applying any `Snake` or `Ladder` whose `start` equals `cell`. If no entity starts at `cell`, return `cell` unchanged.
 
-### 3. The Strictly Immutable Player
-Create a `Player` class.
-* `final String name`
-* `final int position` (Starts at 0, representing "off the board").
-* **Immutability Requirement:** You are NOT allowed to have a `setPosition(int)` method. Instead, you must implement a method `Player moveTo(int newPosition)` that returns a **brand new instance** of `Player` with the updated position.
+### `Snake` & `Ladder` (validation)
 
-### 4. Game Setup
-The game requires a `List<Player>` with **at least 2 players**. Players take turns in the order they appear in the list, cycling back to the first player after the last. Each player starts at position `0` ("off the board"). On a player's first roll, they move from position `0` to position `roll_value`.
+```java
+public Snake(int start, int end)    // throw IllegalArgumentException if start <= end (you slide DOWN)
+public Ladder(int start, int end)   // throw IllegalArgumentException if start >= end (you climb UP)
+```
 
-## Part 2: Interfaces and Testable Dice
+### `Player`
 
-To ensure our game is deterministic and easily testable by the automatic grader, we must tightly control the randomness. If your `GameEngine` is hardcoded to generate random numbers, it becomes impossible to write tests for specific scenarios (like landing on a specific snake).
+```java
+public Player moveTo(int newPosition)
+```
 
-You must use **Dependency Injection** and program to an interface.
+Return a **new** `Player` instance with the updated position. The original instance must remain unchanged (immutability / structural sharing).
 
-1. **The Interface:** Create an interface `Dice` with a single method: `int roll()`.
+### `GameEngine`
 
-2. **The Production Dice (Singleton):** Create a class `RandomDice` that implements the `Dice` interface. 
-   * It must use the **Singleton Pattern**. There should only ever be one instance of `RandomDice` in the entire application to prevent issues with random number generator seeding.
-   * Its `roll()` method should return a random integer between 1 and 6.
+```java
+public boolean isOvershoot(int currentPosition, int rollValue)
+```
 
-3. **The Testing Dice:**
-   Create a class `RiggedDice` that implements the `Dice` interface.
-   * This class is *not* a Singleton.
-   * Its constructor should accept an array or List of integers (e.g., `new RiggedDice(new int[]{3, 6, 1, 4})`).
-   * Every time `roll()` is called, it should return the next number in the sequence. If it reaches the end of the sequence, it should loop back to the beginning.
+Return `true` iff `currentPosition + rollValue` is past the final cell (i.e. `> size`).
 
-4. **Engine Injection:**
-   Your `GameEngine` constructor must accept the following parameters:
+```java
+public int applyRoll(int currentPosition, int rollValue)
+```
 
-   ```java
-   public GameEngine(Board board, List<Player> players, Dice dice)
-   ```
+If `isOvershoot(currentPosition, rollValue)`, return `currentPosition` unchanged. Otherwise return `getDestination(currentPosition + rollValue)` (apply snake/ladder transport). This method must **not** touch turn order, snapshots, or the winner.
 
-   It must never instantiate `RandomDice` directly.
-   * When running the real game from your `Main` class, you will inject the Singleton: `new GameEngine(board, players, RandomDice.getInstance())`.
-   * When the automatic tests run your game, they will inject a rigged sequence to test specific board interactions.
-   * If the provided `players` list contains fewer than 2 players, throw an `IllegalArgumentException`.
+```java
+public boolean isWinningPosition(int position)
+```
 
-## Part 3: Game History and Structural Sharing
+Return `true` iff `position` is the board's final cell.
 
-We want to store the sequence of board states efficiently.
+**How they fit together:** the provided `playTurn()` rolls the dice, computes the new position with `applyRoll`, updates the player with `moveTo`, records a `TurnSnapshot`, decides the winner with `isWinningPosition`, and grants an extra turn when the roll is a 6 and `isOvershoot` is `false`. Read it so you can see exactly how your methods are used — and so you know what to test.
 
-1. **The Turn Snapshot:** Create a `TurnSnapshot` class representing the exact state at the end of a turn. It should contain:
-   * The `String` name of the player who just moved.
-   * The `int` value they rolled.
-   * A `List<Player>` showing everyone's position at that moment. 
-   * *Memory Constraint:* Because `Player` is immutable, you do not need to deep copy the players! When creating a new `TurnSnapshot`, your new list should contain the reference to the newly instantiated moving player, and safely reuse the exact same memory references for all the players who did not move.
+## Part 3: Write the Test Suite
 
-2. **The Game Engine:** Create a `GameEngine` class that manages the gameplay loop.
-   * It must maintain a `List<TurnSnapshot> gameHistory`.
-   * **Game Rules:**
-     * **Movement:** On each turn, the current player rolls the dice and advances by the rolled value. If the player lands on a cell that is the `start` of a `Snake` or `Ladder`, they are immediately transported to its `end` cell.
-     * **Winning:** A player must land *exactly* on the final cell (e.g., 100) to win. If a roll would take them beyond the final cell, their position remains unchanged (overshoot).
-     * **Extra turn:** If a player rolls a 6, they get an extra turn immediately — regardless of whether they were transported by a snake or ladder. However, if the roll results in an overshoot, the turn ends immediately with no extra turn.
-     * **Snapshots:** At the end of every turn (including overshoots and extra turns from rolling a 6), generate a `TurnSnapshot` and add it to `gameHistory`.
+Write a JUnit test suite (`GameEngineTest`, plus any other test classes you need) that verifies the engine against every rule in Part 1. Use `RiggedDice` to script exact dice sequences so each scenario is deterministic and repeatable.
 
-## Part 4: File I/O and Serialization
+**Required — construct stub-backed objects via `GameFactory`, not `new`.** Anywhere your tests would create a `Board`, `Snake`, `Ladder`, `Player`, or `GameEngine`, call the provided factory instead:
 
-1. **Board Configuration (Input):**
-   When starting a new game, the system must read the board configuration from a `.txt` file using Java's standard `java.io` package. The file format is as follows:
+```java
+Board board = GameFactory.board(100, List.of(GameFactory.ladder(5, 45), GameFactory.snake(99, 2)));
+Player alice = GameFactory.player("Alice");
+GameEngine engine = GameFactory.engine(board, List.of(alice, GameFactory.player("Bob")), new RiggedDice(new int[]{3}));
+```
 
-   * The first line contains the board size (a single integer).
-   * Each subsequent line defines a snake or ladder in the format: `<type> <start> <end>`, where `<type>` is either `S` (snake) or `L` (ladder).
+Constructing through `GameFactory` is required for your tests to be picked up by the automated grader. `RiggedDice` is provided as-is, so you may construct it directly with `new`. Tests that build the stub-backed types directly with `new` (e.g. `new GameEngine(...)`) may not be graded.
 
-   Example `board.txt`:
-   ```
-   100
-   S 99 2
-   S 70 30
-   L 5 45
-   L 28 84
-   ```
+**Unit tests** — test your Part 2 methods directly, across their edge cases:
 
-   This defines a 100-cell board with 2 snakes (99→2, 70→30) and 2 ladders (5→45, 28→84).
+1. `Board.getDestination` — a cell with a snake, a cell with a ladder, and a cell with neither.
+2. `Snake` / `Ladder` constructors — valid arguments succeed; invalid arguments (`start <= end` for a snake, `start >= end` for a ladder) throw `IllegalArgumentException`.
+3. `Player.moveTo` — returns a new instance at the new position, and the original instance is unchanged.
+4. `GameEngine.isOvershoot` — boundary values: a roll landing exactly on the final cell is **not** an overshoot; a roll one past it **is**.
+5. `GameEngine.applyRoll` — plain move, move onto a snake/ladder (transport applied), exact-final-cell move, and an overshooting move (position unchanged).
+6. `GameEngine.isWinningPosition` — the final cell is winning; other cells are not.
 
-2. **Save Match History (Output):**
-   Implement a `saveHistory(String filename)` method on your `GameEngine` class. Once the game concludes, this method must serialize the entire `List<TurnSnapshot> gameHistory` and write it to a `.txt` file. The format is one line per turn:
+**Integration tests** — drive full turns through `playTurn()` with a `RiggedDice`:
 
-   ```
-   <playerName> rolled <diceValue> : <pos1> <pos2> <pos3> ...
-   ```
+7. **Plain movement** — a roll with no snake/ladder advances by exactly the rolled value.
+8. **Ladder** — landing on a ladder's `start` transports to its `end`.
+9. **Snake** — landing on a snake's `start` transports to its `end`.
+10. **Overshoot** — a roll past the final cell leaves the position unchanged, the turn ends, and a snapshot is still recorded.
+11. **Exact win** — landing exactly on the final cell makes `isGameOver()` true and `getWinner()` that player.
+12. **Extra turn on 6** — rolling a 6 lets the same player roll again before the next player.
+13. **No extra turn on an overshooting 6** — a 6 that overshoots ends the turn with no extra roll.
+14. **Transport + extra turn** — a 6 that also lands on a snake/ladder both transports *and* grants the extra turn.
+15. **Snapshot correctness** — `getName()`, `getRolled()`, and `getPlayers()` positions match the turn that just happened, and `getPlayers()` rejects mutation.
 
-   Where `<pos1> <pos2> ...` are the positions of all players (in order) at the end of that turn.
+**Test quality counts.** Your suite is graded on how thoroughly and precisely it verifies the rules above — aim to assert the exact expected behavior for each scenario, not merely that the code runs without error.
 
-   Example `match_history.txt`:
-   ```
-   Alice rolled 3 : 3 0 0 0
-   Bob rolled 5 : 3 5 0 0
-   ```
+## Ground Rules
 
-*(Note: Ensure you handle `IOException`s safely using `try-with-resources`!)*
+* Implement **only** the Part 2 stubs. Do not change their signatures, and do not modify the provided engine, dice, snapshots, or I/O.
+* You submit only your stub files and your tests (see below); the rest of the project is supplied for you, so there is nothing else to edit.
 
 ## What to Submit
-* All `.java` files for your domain entities, engine, and I/O handlers.
-* A `Main` class that demonstrates:
-    1. Loading a board configuration from a file.
-    2. Playing a full game automatically until a player wins.
-    3. Saving the full game history to a file named `match_history.txt`.
-* Provide the sample configuration file used in your tests.
+
+Submit **only** the following. Do **not** submit the provided engine files — they are supplied for you, and any you include are ignored.
+
+* Your implementations of the Part 2 stubs — the editable stub files designated by the starter project (covering the `Board`, `Snake` / `Ladder`, `Player`, and `GameEngine` stub methods).
+* Your test classes (`GameEngineTest`, etc.).
+* The sample `board.txt` you used in your tests.

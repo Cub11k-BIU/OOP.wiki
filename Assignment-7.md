@@ -1,10 +1,8 @@
-# Assignment 7: LRU Cache in Python
+# LRU Cache in Python
 
-**Due Date: End of the Semester**
+Welcome to Python! For our final assignment, you will step out of the strongly-typed Java ecosystem and build a highly optimized data structure using Python.
 
-Welcome to Python! For our final assignment, you will step out of the strongly-typed Java ecosystem and build a highly optimized data structure using Python. 
-
-Your task is to design and implement a **Least Recently Used (LRU) Cache**. 
+Your task is to design and implement a **Least Recently Used (LRU) Cache**, and then extend it with an **eviction observer**.
 
 An LRU Cache is a fixed-size storage mechanism that removes the least recently accessed items first when it reaches capacity. This is a very common interview question and a critical concept in operating systems and database design.
 
@@ -16,9 +14,9 @@ To receive full credit, your implementation must strictly adhere to the followin
 
 *Hint: Achieving O(1) time complexity for both operations is impossible with just a standard array or a standard dictionary. You will need to combine a Hash Map (Python's built-in `dict`) with a custom-built Doubly Linked List. The dictionary provides O(1) lookups, while the doubly linked list provides O(1) insertions and deletions.*
 
-## Part 2: Implementation Requirements
+## Part 2: Core Implementation
 
-You must implement your solution using Object-Oriented Programming in Python. 
+You must implement your solution using Object-Oriented Programming in Python.
 
 ### 1. The Node Class
 You will need a class to represent the items stored in your cache.
@@ -43,13 +41,44 @@ Create the main `LRUCache` class with the following methods:
   * Marks the accessed key as the most recently used.
   * If the key does not exist in the cache, return `None`.
 
-## Part 3: Python Encapsulation
+## Part 3: The Eviction Observer
 
-In Java, we used the `private` keyword to hide internal state and prevent external interference. Python does not have strict access modifiers like Java.
+Real caches rarely evict silently — something usually needs to know when data is dropped (to flush it to disk, update a metric, write a log line, …). Rather than baking any of that into the cache, you will expose an **observer hook** so external code can subscribe to eviction events. This is the same Observer idea you used in Java (Assignment 5), expressed the Pythonic way: with plain callables.
 
-Instead, as discussed in practice, Python relies on naming conventions. To ensure your internal data structures (like your dictionary and your linked list head/tail pointers) are protected from inheritance collisions and external modification, you must use **Name Mangling**.
-* Prefix your internal, private attributes with a double underscore `__` (e.g., `self.__capacity`, `self.__cache_dict`).
-* Do not expose your internal `Node` objects or linked list manipulation logic to the outside world. The user of your class should only ever see `put` and `get`.
+Add the following **public** method to `LRUCache`:
+
+```python
+def add_eviction_listener(self, listener):
+    ...
+```
+
+* `listener` is any callable accepting two arguments: `listener(key, value)`.
+* Whenever `put` evicts the Least Recently Used entry to make room for a new key, every registered listener must be invoked with the **evicted** key and value, in registration order.
+* Multiple listeners may be registered; all of them are notified.
+* Eviction notifications fire **only** for capacity-driven evictions. Updating the value of an existing key is *not* an eviction and must not notify.
+
+Example:
+
+```python
+evicted = []
+cache = LRUCache(2)
+cache.add_eviction_listener(lambda k, v: evicted.append((k, v)))
+cache.put("a", 1)
+cache.put("b", 2)
+cache.put("c", 3)    # full -> evicts "a"
+print(evicted)        # [("a", 1)]
+```
+
+## Part 4: Python Encapsulation (Single Underscore)
+
+In Java, we used the `private` keyword to hide internal state. Python has no such enforcement — instead it relies on **naming conventions**.
+
+A single leading underscore (`_name`) is Python's conventional marker for "this is internal; not part of the public API — touch it at your own risk." It is a convention, not enforced by the interpreter, and it is the idiomatic choice for ordinary internal state. (A *double* leading underscore triggers **name mangling**, a heavier mechanism aimed specifically at avoiding attribute-name clashes between a class and its subclasses — which is not what we need here.)
+
+For this assignment:
+
+* Prefix every internal attribute of your classes with a **single underscore** (e.g. `self._capacity`, `self._cache`, `self._head`, `self._tail`, `self._listeners`).
+* Do not expose your `Node` objects or any linked-list manipulation to the outside world.
 
 ## What to Submit
 
@@ -61,14 +90,15 @@ You must submit **two Python files at the root of your project** with the follow
   2. The least recently used item is correctly evicted.
   3. Calling `get` updates an item's status to most recently used.
   4. Calling `put` on an existing key updates its value and status.
+  5. A registered eviction listener is notified with the evicted key/value.
 
 ### Locked API surface
 
-The public surface of an `LRUCache` instance must be **exactly** `get` and `put`. Any additional non-underscore attribute or method on `LRUCache` instances (helpers, size accessors, debug hooks, exposed dictionaries, etc.) violates the encapsulation requirement and will be flagged by automated grading. Any internal state — `Node` references, the dict, head/tail pointers, capacity — must use `__name` (double-underscore) so Python name-mangles it.
+The public surface of an `LRUCache` instance must be **exactly** `get`, `put`, and `add_eviction_listener`. Any *other* non-underscore attribute or method on `LRUCache` instances (helpers, size accessors, debug hooks, exposed dictionaries, etc.) violates the encapsulation requirement and will be flagged by automated grading. All internal state — `Node` references, the dict, head/tail pointers, capacity, the listener list — must use a single-underscore `_name`.
 
 ### Standard library only
 
-Your implementation must use only the Python **standard library**. The grading environment is a clean CPython 3 interpreter with no third-party packages installed. Do not `import` anything outside the stdlib, and do not assume `pip install` is available.
+Your implementation must use only the Python **standard library**. The grading environment is a clean CPython 3 interpreter with no third-party packages installed. Do not `import` anything outside the stdlib, and do not assume `pip install` is available. In particular, build your own LRU logic — do not delegate to `functools.lru_cache`.
 
 ### Grading entry point
 

@@ -2,7 +2,7 @@
 
 This week, we are taking a major leap forward into Object-Oriented Design (OOD) and Domain-Driven Design (DDD). You will be revisiting your codebase from Assignment 3.
 
-In the real world, requirements change constantly. What if the parking lot management wants to introduce a new pricing model? What if they want to change how cars are assigned to spots? In this assignment, you will refactor your existing system to adhere to SOLID principles and utilize Design Patterns to make your code robust and adaptable.
+In the real world, requirements change constantly. What if the parking lot management wants to change how vehicles are assigned to spots — optimizing for space utilization on a busy day, but minimizing walking distance on a quiet one? In this assignment, you will refactor your existing system to adhere to SOLID principles and utilize the Strategy Pattern to make your spot-allocation logic robust and adaptable.
 
 ## Part 1: Layered Architecture (DDD)
 
@@ -36,48 +36,13 @@ returning the active records in the exact order they were created. The `ParkingL
 
 ## Part 3: The Strategy Pattern
 
-To make our parking lot flexible, we will implement the **Strategy Pattern** across three different domains of our application. This allows us to swap out behaviors dynamically without modifying the core `ParkingLot` class.
+To make our parking lot flexible, we will implement the **Strategy Pattern** for spot allocation — the one piece of behavior most likely to change. This allows us to swap out the spot-assignment algorithm dynamically without modifying the core `ParkingLot` class.
 
-To ensure compatibility with our automated grading tests, you **must** use the exact interface names and method signatures defined below. However, the internal logic of how your concrete classes implement these methods is entirely up to you.
+To ensure compatibility with our automated grading tests, you **must** use the exact interface name and method signature defined below. However, the internal logic of how your concrete classes implement this method is entirely up to you.
 
-### 1. `TimingStrategy`
+### `ParkingStrategy`
 
-You must add a Strategy pattern for time calculation. This interface is responsible for converting raw parked minutes into billable units.
-
-```java
-public interface TimingStrategy {
-    /**
-     * Calculates the number of billable units (e.g., hours) based on the total minutes parked.
-     */
-    int calculateBillableTime(int durationInMinutes);
-}
-
-```
-
-* **Required Implementation 1 — `HourlyRoundUpTimingStrategy`:** The original logic where 15 minutes or less is 0 billable units, and 16+ minutes rounds up to the nearest full hour.
-* **Required Implementation 2 — `CustomTimingStrategy`:** A new strategy of your choice (e.g., billing by the exact minute, or rounding to the nearest half-hour). The internal logic is entirely up to you; only the class name and the `TimingStrategy` interface conformance are checked.
-
-### 2. `FeeStrategy`
-
-You must add a Strategy pattern for fee calculation. This interface calculates the final cost based on the time calculated by the `TimingStrategy`. Each implementation defines its own pricing constant internally.
-
-```java
-public interface FeeStrategy {
-    /**
-     * Calculates the final parking fee.
-     * The hourly rate is defined as a constant within each implementation.
-     */
-    int calculateFee(int billableTime);
-}
-
-```
-
-* **Required Implementation 1 — `FlatRateFeeStrategy`:** The standard pricing model where the fee is simply `hourlyRate * billableTime` (with `hourlyRate` defined as a `public static final` constant named `HOURLY_RATE` in the implementation).
-* **Required Implementation 2 — `CustomFeeStrategy`:** A new pricing model of your choice (e.g., a VIP strategy that caps the maximum fee, or a strategy that applies a discount). The internal logic is entirely up to you; only the class name and the `FeeStrategy` interface conformance are checked.
-
-### 3. `ParkingStrategy`
-
-You must add a Strategy pattern for parking spot lookup. This interface encapsulates the algorithm used to assign a specific spot to a vehicle.
+This interface encapsulates the algorithm used to assign a specific spot to a vehicle.
 
 ```java
 import java.util.Collection;
@@ -97,15 +62,15 @@ public interface ParkingStrategy {
 
 ## Part 4: System Integration
 
-Add a new constructor to your `ParkingLot` class that accepts these strategies as parameters:
+Add a new constructor to your `ParkingLot` class that accepts the parking strategy as a parameter:
 
 ```java
-public ParkingLot(ParkingStrategy parkingStrategy, TimingStrategy timingStrategy, FeeStrategy feeStrategy)
+public ParkingLot(ParkingStrategy parkingStrategy)
 ```
 
-Keep the default no-argument constructor from Assignment 3, which should use the original Assignment 3 behaviors as default strategies. Your `parkVehicle` and `unparkVehicle` methods must now rely entirely on these injected interfaces rather than hardcoded rules.
+Keep the default no-argument constructor from Assignment 3, which should use the original Assignment 3 behavior (`SmallestFitParkingStrategy`) as the default strategy. Your `parkVehicle` method must now delegate spot selection entirely to the injected `ParkingStrategy` rather than hardcoded allocation rules.
 
-Note that the hourly rate constant previously defined in `ParkingLot` (Assignment 3) should now be moved into the `FeeStrategy` implementations, since pricing is now the strategy's responsibility.
+Fee and timing logic is **unchanged** from Assignment 3: the `HOURLY_RATE` constant stays as a `public static final` constant in `ParkingLot`, and `unparkVehicle` keeps the original fee calculation (0–15 minutes free; 16+ minutes rounds up to the nearest full hour, multiplied by `HOURLY_RATE`). Only spot allocation becomes a strategy.
 
 The `-1` return behavior of `unparkVehicle` when no vehicle with the given license plate is found (as defined in Assignment 3) must be preserved.
 
