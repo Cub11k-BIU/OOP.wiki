@@ -35,7 +35,7 @@ Read these before writing anything. Items marked **(stub)** are the ones you mus
 
 ## Part 2: Complete the Engine (Implement the Stubs)
 
-The provided code compiles, but the methods below are left as stubs marked `// TODO`. The engine's `playTurn()` loop (provided) calls into them, so the game does not behave correctly until they are implemented. Most are **pure** functions — ideal unit-testing targets — and the two entity constructors are about validation.
+The provided code compiles, but the methods below are left as stubs whose bodies return placeholder values. The engine's `playTurn()` loop (provided) calls into them, so the game does not behave correctly until they are implemented. Most are **pure** functions — ideal unit-testing targets — and the two entity constructors are about validation.
 
 ### `Board`
 
