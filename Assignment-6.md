@@ -25,13 +25,14 @@ The provided engine models the classic board game. You must understand these rul
 Read these before writing anything. Items marked **(stub)** are the ones you must implement in Part 2; everything else is provided and working.
 
 * `BoardEntity` (abstract) with `Snake` and `Ladder` subclasses — immutable `start` / `end`. **Constructor validation is a (stub).**
-* `Board` — immutable; `getSize()` provided; `getDestination(int cell)` is a **(stub)**.
-* `Player` — immutable; `getName()` / `getPosition()` provided; `moveTo(int)` is a **(stub)**.
+* `Board` — immutable; extends the provided `AbstractBoard` (which supplies `getSize()`); `getDestination(int cell)` is a **(stub)**.
+* `Player` — immutable; extends the provided `AbstractPlayer`; `getName()` / `getPosition()` and the position-0 constructor are provided; `moveTo(int)` is a **(stub)**.
 * `Dice` interface with `RandomDice` (Singleton, `getInstance()`) and `RiggedDice` (constructed from an `int[]`, cycles through it). **`RiggedDice` is your primary testing tool** — it makes the game deterministic. Both are provided.
 * `TurnSnapshot` — immutable; `getName()`, `getRolled()`, `getPlayers()` (unmodifiable). Provided.
-* `GameEngine` — `GameEngine(Board, List<Player>, Dice)`, `playTurn()`, `isGameOver()`, `getWinner()`, `getCurrentPlayer()`, `getHistory()`, `saveHistory(String)` are all provided. `isOvershoot(int, int)`, `applyRoll(int, int)`, and `isWinningPosition(int)` are **(stubs)**.
+* `GameEngine` — extends the provided `AbstractGameEngine`, which supplies the turn loop (`playTurn()`), `isGameOver()`, `getWinner()`, `getCurrentPlayer()`, `getHistory()`, and `saveHistory(String)`. You implement `isOvershoot(int, int)`, `applyRoll(int, int)`, and `isWinningPosition(int)` **(stubs)**.
+* The provided base classes `AbstractBoard`, `AbstractPlayer`, and `AbstractGameEngine` hold the supplied functionality; your `Board` / `Player` / `GameEngine` extend them and fill in only the Part 2 stubs. Do not modify the bases.
 * Board configuration loading (`board.txt`) and `saveHistory` output are provided and working.
-* `GameFactory` (provided) — static factory methods `board(...)`, `snake(...)`, `ladder(...)`, `player(...)`, `engine(...)` that build the stub-backed types. **Your tests must create these objects through `GameFactory`** (see Part 3).
+* `GameFactory` (provided) — static factory methods `board(...)`, `snake(...)`, `ladder(...)`, `player(...)`, `engine(...)` that build the stub-backed types. They return the shared base types, so use `var` for the results. **Your tests must create these objects through `GameFactory`** (see Part 3).
 
 ## Part 2: Complete the Engine (Implement the Stubs)
 
@@ -89,9 +90,9 @@ Write a JUnit test suite (`GameEngineTest`, plus any other test classes you need
 **Required — construct stub-backed objects via `GameFactory`, not `new`.** Anywhere your tests would create a `Board`, `Snake`, `Ladder`, `Player`, or `GameEngine`, call the provided factory instead:
 
 ```java
-Board board = GameFactory.board(100, List.of(GameFactory.ladder(5, 45), GameFactory.snake(99, 2)));
-Player alice = GameFactory.player("Alice");
-GameEngine engine = GameFactory.engine(board, List.of(alice, GameFactory.player("Bob")), new RiggedDice(new int[]{3}));
+var board = GameFactory.board(100, List.of(GameFactory.ladder(5, 45), GameFactory.snake(99, 2)));
+var alice = GameFactory.player("Alice");
+var engine = GameFactory.engine(board, List.of(alice, GameFactory.player("Bob")), new RiggedDice(new int[]{3}));
 ```
 
 Constructing through `GameFactory` is required for your tests to be picked up by the automated grader. `RiggedDice` is provided as-is, so you may construct it directly with `new`. Tests that build the stub-backed types directly with `new` (e.g. `new GameEngine(...)`) may not be graded.
